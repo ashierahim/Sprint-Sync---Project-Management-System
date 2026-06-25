@@ -1,0 +1,148 @@
+<%- include('../partials/_header.ejs', { title: title, user: user, sprintSetting: sprintSetting }) %>
+
+<div class="main-content">
+    <div class="welcome-header">
+        <h1>Manage Sprints</h1>
+        <p>Create global sprints or view sprints managed by individual teams.</p>
+    </div>
+
+    <%- include('../partials/_messages.ejs') %>
+
+    <% if (sprintSetting.value !== 'team') { %>
+        <ul class="nav nav-tabs" id="sprintTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="create-tab" data-bs-toggle="tab" data-bs-target="#create-sprint" type="button" role="tab">
+                    <i class="fas fa-plus-circle me-2"></i>Create New Global Sprint
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="view-tab" data-bs-toggle="tab" data-bs-target="#existing-sprints" type="button" role="tab">
+                    <i class="fas fa-list me-2"></i>Existing Sprints
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="sprintTabsContent">
+            <div class="tab-pane fade show active" id="create-sprint" role="tabpanel">
+                <div class="card rounded-top-0">
+                    <div class="card-body">
+                        <form action="/admin/sprints" method="POST">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Sprint Name</label>
+                                <input type="text" class="form-control" name="name" placeholder="e.g., Sprint 1: Project Setup" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="goal" class="form-label">Sprint Goal</label>
+                                <textarea class="form-control" name="goal" rows="3" placeholder="What is the primary objective of this sprint?" required></textarea>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6"><label for="startDate">Start Date</label><input type="date" class="form-control" name="startDate" required></div>
+                                <div class="col-md-6"><label for="endDate">End Date</label><input type="date" class="form-control" name="endDate" required></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="capacity" class="form-label">Capacity (Story Points)</label>
+                                <input type="number" class="form-control" name="capacity" min="1" placeholder="e.g., 40" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Create Sprint</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="existing-sprints" role="tabpanel">
+                <div class="card rounded-top-0">
+                    <div class="card-body p-0">
+                        <% if (sprints.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Dates</th>
+                                            <th>Capacity</th>
+                                            <th>Status</th>
+                                            <th style="width: 150px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% sprints.forEach(sprint => { %>
+                                            <tr>
+                                                <td><%= sprint.name %></td>
+                                                <td><%= new Date(sprint.startDate).toLocaleDateString() %> - <%= new Date(sprint.endDate).toLocaleDateString() %></td>
+                                                <td><%= sprint.capacity %> SP</td>
+                                                <td>
+                                                    <% 
+                                                        const today = new Date(); today.setHours(0,0,0,0);
+                                                        const startDate = new Date(sprint.startDate); startDate.setHours(0,0,0,0);
+                                                        const endDate = new Date(sprint.endDate); endDate.setHours(0,0,0,0);
+                                                        let statusClass = '', statusText = '';
+                                                        
+                                                        if (sprint.status === 'Completed') {
+                                                            statusClass = 'bg-secondary'; statusText = 'Completed';
+                                                        } else if (today >= startDate && today <= endDate) {
+                                                            statusClass = 'bg-success'; statusText = 'Active';
+                                                        } else {
+                                                            statusClass = 'bg-info text-dark'; statusText = 'Upcoming';
+                                                        }
+                                                    %>
+                                                    <span class="badge <%= statusClass %>"><%= statusText %></span>
+                                                </td>
+                                                <td>
+                                                    <a href="/admin/sprints/<%= sprint._id %>/edit" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
+                                                    <% if (sprint.status !== 'Completed') { %>
+                                                        <form action="/admin/sprints/<%= sprint._id %>/complete" method="POST" class="d-inline" onsubmit="return confirm('Complete this sprint?');">
+                                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Complete Sprint"><i class="fas fa-flag-checkered"></i></button>
+                                                        </form>
+                                                    <% } %>
+                                                    <form action="/admin/sprints/<%= sprint._id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Delete this sprint?');">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } else { %>
+                            <p class="text-center text-muted p-4">No global sprints have been created yet.</p>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="card">
+            <div class="card-header">
+                <h3 class="h5 mb-0"><i class="fas fa-list me-2"></i>Existing Sprints (Team-Specific Mode)</h3>
+            </div>
+            <div class="card-body p-0">
+                <% if (teamsWithSprints.length > 0) { %>
+                    <% teamsWithSprints.forEach(teamData => { %>
+                        <div class="p-3 border-bottom">
+                            <strong>Team: <%= teamData.name %></strong>
+                            <% if (teamData.sprints.length > 0) { %>
+                                <ul class="list-group list-group-flush mt-2">
+                                    <% teamData.sprints.forEach(sprint => { %>
+                                        <li class="list-group-item d-flex justify-content-between align-items-center ps-0">
+                                            <%= sprint.name %>
+                                            <div>
+                                                <span class="badge bg-info text-dark me-2"><%= sprint.status %></span>
+                                                <span class="badge bg-secondary rounded-pill"><%= sprint.capacity %> SP</span>
+                                            </div>
+                                        </li>
+                                    <% }); %>
+                                </ul>
+                            <% } else { %>
+                                <div class="text-muted small ps-2">- No sprints created</div>
+                            <% } %>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <p class="text-center text-muted p-4">No teams have created sprints yet.</p>
+                <% } %>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<%- include('../partials/_footer.ejs') %>

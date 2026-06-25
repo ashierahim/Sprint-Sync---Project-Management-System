@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Progress Log</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 800px; margin: auto; }
+        .card { background: #f9f9f9; padding: 2rem; border-radius: 8px; border: 1px solid #ddd; }
+        form div { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; }
+        input[type="text"], textarea, button, input[type="checkbox"] { font-size: 1rem; }
+        textarea, input[type="text"] { width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; cursor: pointer; border: none; padding: 0.75rem; border-radius: 4px; width: 100%; }
+        .blocker-section { border-left: 4px solid #ffc107; padding-left: 1rem; margin-top: 1.5rem; }
+        .submitted-log { white-space: pre-wrap; }
+        .feedback-received { margin-top: 1rem; padding: 1rem; background: #e7f3ff; border-left: 4px solid #007bff; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <a href="/student/dashboard">&larr; Back to Dashboard</a>
+    <div class="card" style="margin-top: 1rem;">
+        <h1>Daily Progress Log</h1>
+        <%- include('../partials/_messages.ejs') %>
+
+        <% if (activeSprint) { %>
+            <h3>For Sprint: <%= activeSprint.name %></h3>
+            
+            <% if (existingLog) { %>
+                <div style="margin-top: 2rem;">
+                    <h4>Your Submission for Today (<%= new Date(existingLog.createdAt).toLocaleDateString() %>):</h4>
+                    <p class="submitted-log"><%= existingLog.logContent %></p>
+                    <% if (existingLog.isBlocked) { %>
+                        <div class="blocker-section">
+                            <strong>Blocker Reported:</strong>
+                            <p><%= existingLog.blockerDescription %></p>
+                            
+                            <% if (existingLog.guideFeedback) { %>
+                                <div class="feedback-received">
+                                    <strong>Guide's Feedback:</strong>
+                                    <p><%= existingLog.guideFeedback %></p>
+                                </div>
+                            <% } %>
+                        </div>
+                    <% } %>
+                </div>
+
+            <% } else { %>
+                <form action="/student/daily-log" method="POST">
+                    <input type="hidden" name="sprintId" value="<%= activeSprint._id %>">
+                    <input type="hidden" name="teamId" value="<%= team ? team._id : '' %>">
+                    <div>
+                        <label for="logContent">Your progress, achievements, and challenges today:</label>
+                        <textarea name="logContent" id="logContent" rows="10" required></textarea>
+                    </div>
+                    <div class="blocker-section">
+                        <div>
+                            <input type="checkbox" id="isBlocked" name="isBlocked" onchange="toggleBlockerDesc(this.checked)" style="width: auto;">
+                            <label for="isBlocked" style="display: inline;">I am currently blocked.</label>
+                        </div>
+                        <div id="blocker-desc-container" style="display: none; margin-top: 1rem;">
+                            <label for="blockerDescription">Please describe your blocker:</label>
+                            <textarea id="blockerDescription" name="blockerDescription" rows="4"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" style="margin-top: 1rem;">Submit Log for Today</button>
+                </form>
+            <% } %>
+        <% } else { %>
+            <p>There is no active sprint to log progress for.</p>
+        <% } %>
+    </div>
+    <script>
+        function toggleBlockerDesc(isChecked) {
+            const container = document.getElementById('blocker-desc-container');
+            const textarea = document.getElementById('blockerDescription');
+            if (isChecked) {
+                container.style.display = 'block';
+                textarea.required = true;
+            } else {
+                container.style.display = 'none';
+                textarea.required = false;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<%- include('../partials/_header.ejs', { title: title, user: user, sprintSetting: sprintSetting }) %>
+
+<div class="main-content">
+    <div class="welcome-header">
+        <h1>Create New Team</h1>
+        <p>Assemble a new project team by assigning students and a guide.</p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <i class="fas fa-users me-2"></i>New Team Details
+        </div>
+        <div class="card-body">
+            <%- include('../partials/_messages.ejs') %>
+            
+            <form action="/admin/teams" method="POST">
+                <div class="mb-4">
+                    <label for="name" class="form-label">Team / Project Name</label>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Enter a descriptive team name" required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="students" class="form-label">Assign Students</label>
+                    <div class="form-text mb-2">Hold Ctrl/Cmd or use the checkbox to select multiple students.</div>
+                    <select class="form-select" name="students" id="students" multiple required size="6">
+                        <% students.forEach(student => { %>
+                            <option value="<%= student._id %>">
+                                <%= student.name %> (<%= student.studentIdNumber %>)
+                            </option>
+                        <% }); %>
+                    </select>
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" id="selectAllStudents">
+                        <label class="form-check-label" for="selectAllStudents">
+                            Select All Students
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="guide" class="form-label">Assign Guide</label>
+                    <select class="form-select" name="guide" id="guide" required>
+                        <option value="" disabled selected>-- Select a Guide --</option>
+                        <% guides.forEach(guide => { %>
+                            <option value="<%= guide._id %>"><%= guide.name %></option>
+                        <% }); %>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-plus-circle me-2"></i> Create Team
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectAllCheckbox = document.getElementById('selectAllStudents');
+        const studentSelect = document.getElementById('students');
+        
+        if (selectAllCheckbox && studentSelect) {
+            selectAllCheckbox.addEventListener('change', function() {
+                for (let i = 0; i < studentSelect.options.length; i++) {
+                    studentSelect.options[i].selected = this.checked;
+                }
+            });
+        }
+    });
+</script>
+
+<%- include('../partials/_footer.ejs') %>

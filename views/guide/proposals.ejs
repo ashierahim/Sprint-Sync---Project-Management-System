@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Proposals</title>
+    <%- include('../partials/_styles.ejs') %>
+    <style>
+        .proposal-card { border: 1px solid #ddd; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .proposal-actions { margin-top: 1rem; display: flex; align-items: flex-start; gap: 1rem; }
+        .proposal-actions form { display: flex; align-items: center; gap: 0.5rem; }
+        .feedback-input { flex-grow: 1; }
+        .btn-approve, .btn-reject { width: auto; padding: 0.5rem 1rem; }
+    </style>
+</head>
+<body>
+    <div style="padding: 2rem; max-width: 900px; margin: auto;">
+        <h1>Review Team Proposals</h1>
+        <a href="/guide/dashboard">&larr; Back to Dashboard</a>
+        
+        <%- include('../partials/_messages.ejs') %>
+        
+        <hr style="margin: 2rem 0;">
+
+        <% if (proposals.length > 0) { %>
+            <% proposals.forEach(proposal => { %>
+                <div class="proposal-card">
+                    <h3><%= proposal.title %></h3>
+                    <p><strong>Team:</strong> <%= proposal.team.name %></p>
+                    <p><strong>Domain:</strong> <%= proposal.domain ? proposal.domain.name : 'N/A' %></p>
+                    <p><strong>Description:</strong> <%= proposal.description %></p>
+                    
+                    <div class="proposal-actions">
+                        <form action="/guide/proposals/<%= proposal._id %>/approve" method="POST" style="flex-grow: 1;">
+                            <textarea name="feedback" class="feedback-input" placeholder="Approval feedback (optional)" rows="2"></textarea>
+                            <button type="submit" class="btn btn-approve">Approve</button>
+                        </form>
+
+                        <form action="/guide/proposals/<%= proposal._id %>/reject" method="POST" style="flex-grow: 1;">
+                            <textarea name="feedback" class="feedback-input" placeholder="Feedback is required to reject" rows="2" required></textarea>
+                            <button type="submit" class="btn btn-reject">Reject</button>
+                        </form>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <p>There are no pending proposals from your teams to review.</p>
+        <% } %>
+    </div>
+</body>
+</html>

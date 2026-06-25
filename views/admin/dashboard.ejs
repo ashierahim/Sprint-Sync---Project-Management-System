@@ -1,0 +1,85 @@
+<%- include('../partials/_header.ejs', { title: title, user: user, sprintSetting: sprintSetting }) %>
+
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Admin Dashboard</h1>
+            <p class="mb-0 text-muted">Welcome, <%= adminName %></p>
+        </div>
+    </div>
+
+    <%- include('../partials/_messages.ejs') %>
+
+    <div class="row">
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card stat-card border-primary h-100">
+                <div class="card-body">
+                    <div class="stat-card-title">Pending Approvals</div>
+                    <div class="stat-card-value"><%= pendingUsers.length %></div>
+                    <i class="fas fa-user-clock stat-card-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card stat-card border-success h-100">
+                <div class="card-body">
+                    <div class="stat-card-title">Total Teams</div>
+                    <div class="stat-card-value"><%= totalTeams %></div>
+                    <i class="fas fa-users stat-card-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card stat-card border-info h-100">
+                <div class="card-body">
+                    <div class="stat-card-title">Active Sprints</div>
+                    <div class="stat-card-value"><%= activeSprints %></div>
+                    <i class="fas fa-tasks stat-card-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header">
+            Pending User Approvals
+        </div>
+        <div class="card-body table-container">
+            <% if (pendingUsers.length > 0) { %>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% pendingUsers.forEach(user => { %>
+                                <tr>
+                                    <td><%= user.profileId ? user.profileId.name : 'N/A' %></td>
+                                    <td><%= user.email %></td>
+                                    <td><span class="badge bg-secondary text-capitalize"><%= user.role %></span></td>
+                                    <td>
+                                        <form action="/admin/approve/<%= user._id %>" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                        </form>
+                                        <form action="/admin/reject/<%= user._id %>" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="text-center text-muted p-4">No users are currently pending approval.</p>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/_footer.ejs') %>

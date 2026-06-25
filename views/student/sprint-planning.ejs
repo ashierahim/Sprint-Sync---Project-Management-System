@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sprint Planning</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; }
+        .planning-board { display: flex; gap: 2rem; }
+        .board-column { flex: 1; background: #f4f4f4; padding: 1rem; border-radius: 8px; }
+        .item-card { background: white; padding: 1rem; border-radius: 4px; margin-bottom: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <%- include('../partials/_messages.ejs') %>
+    <h1>Sprint Planning</h1>
+    <a href="/student/dashboard">&larr; Back to Dashboard</a>
+
+    <% if (activeSprint) { %>
+        <h2 style="text-align: center;">Active Sprint: <%= activeSprint.name %></h2>
+        <div class="planning-board">
+                <div class="board-column">
+                    <h3>Project Backlog</h3>
+                    <% backlogItems.forEach(item => { %>
+                        <div class="item-card">
+                            <p><%= item.description %></p>
+                            <small>Priority: <%= item.priority %></small>
+                            <a href="/student/backlog/<%= item._id %>/plan" class="btn-plan">Plan Task</a>
+                        </div>
+                    <% }); %>
+                </div>
+            <div class="board-column">
+                <h3>Sprint Backlog (Current Tasks)</h3>
+                <% sprintTasks.forEach(task => { %>
+                    <div class="item-card">
+                        <p><%= task.description %></p>
+                        <small>Points: <%= task.storyPoints %> | Status: <%= task.status %></small>
+                    </div>
+                <% }); %>
+            </div>
+        </div>
+    <% } else { %>
+        <p>There is no active sprint. Sprint planning can begin when a sprint is active.</p>
+    <% } %>
+</body>
+</html>

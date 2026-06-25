@@ -1,0 +1,172 @@
+<%- include('../partials/_header.ejs', { title: title, user: user, sprintSetting: sprintSetting }) %>
+
+<div class="main-content">
+    <div class="welcome-header">
+        <h1>Student Dashboard</h1>
+        <p>Welcome, <%= user.name %></p>
+    </div>
+
+    <%- include('../partials/_messages.ejs') %>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-chart-line me-2"></i>
+            <%= sprintSetting && sprintSetting.value === 'global' ? 'Overall Project Progress' : 'Team Project Progress' %>
+        </div>
+        <div class="card-body">
+            <p>
+                <%= overallCompletedPoints %> / <%= sprintSetting && sprintSetting.value === 'global' ? overallTotalPoints : teamTotalPlannedPoints %> Total Story Points Completed
+            </p>
+            <div class="progress">
+                <div class="progress-bar <%= sprintSetting && sprintSetting.value === 'global' ? 'bg-success' : 'bg-primary' %>"
+                     style="width: <%= Math.round((overallCompletedPoints / ((sprintSetting && sprintSetting.value === 'global' ? overallTotalPoints : teamTotalPlannedPoints) || 1)) * 100) %>%">
+                    <%= Math.round((overallCompletedPoints / ((sprintSetting && sprintSetting.value === 'global' ? overallTotalPoints : teamTotalPlannedPoints) || 1)) * 100) %>%
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <% if (activeSprint && team) { %>
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-tasks me-2"></i> Current Tasks for Team: <%= team.name %>
+                </div>
+                <div class="card-body p-0">
+                    <% if (teamTasks.length > 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Task Description</th>
+                                        <th>Assigned To</th>
+                                        <th>Points</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% teamTasks.forEach(task => { %>
+                                        <tr>
+                                            <td><%= task.description %></td>
+                                            <td><%= task.assignedTo.name %></td>
+                                            <td><span class="badge bg-secondary"><%= task.storyPoints %></span></td>
+                                            <td>
+                                                <form action="/student/tasks/<%= task._id %>/status" method="POST" class="d-inline me-2">
+                                                    <select name="status" class="form-select form-select-sm d-inline-block w-auto" onchange="this.form.submit()">
+                                                        <option value="To-Do" <%= task.status === 'To-Do' ? 'selected' : '' %>>To-Do</option>
+                                                        <option value="In Progress" <%= task.status === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+                                                        <option value="Done" <%= task.status === 'Done' ? 'selected' : '' %>>Done</option>
+                                                    </select>
+                                                </form>
+                                                <span class="badge" style="background-color: <%= task.realtimeStatus.color %>;">
+                                                    <%= task.realtimeStatus.text %>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="empty-state p-4">
+                            <p class="mb-0">No tasks have been added to this sprint yet.</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-chart-line me-2"></i> Burndown Chart</div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="burndownChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-flag me-2"></i> Sprint: <%= activeSprint.name %></div>
+                <div class="card-body">
+                    <p><strong>Goal:</strong> <%= activeSprint.goal %></p>
+                    <hr>
+                    <h5>Team Progress</h5>
+                    <p><%= completedStoryPoints %> / <%= totalStoryPoints %> Story Points Completed</p>
+                    <div class="progress">
+                        <div class="progress-bar bg-info" style="width: <%= Math.round((completedStoryPoints / (totalStoryPoints || 1)) * 100) %>%">
+                            <%= Math.round((completedStoryPoints / (totalStoryPoints || 1)) * 100) %>%
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header"><i class="fas fa-plus-circle me-2"></i> Add New Task</div>
+                <div class="card-body">
+                    <form action="/student/tasks" method="POST">
+                        <input type="hidden" name="sprintId" value="<%= activeSprint._id %>">
+                        <input type="hidden" name="teamId" value="<%= team._id %>">
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Task Description</label>
+                            <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="storyPoints" class="form-label">Story Points</label>
+                            <input type="number" class="form-control" id="storyPoints" name="storyPoints" min="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100"><i class="fas fa-plus me-2"></i>Add Task</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <% } else { %>
+        <div class="card">
+            <div class="card-body">
+                <div class="empty-state">
+                    <i class="fas fa-info-circle"></i>
+                    <p>No active sprint or team assigned.</p>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        <% if (burndownChartData) { %>
+            const ctx = document.getElementById('burndownChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: <%- burndownChartData.labels %>,
+                        datasets: [{
+                            label: 'Remaining Work',
+                            data: <%- burndownChartData.actualData %>,
+                            borderColor: 'rgb(75, 192, 192)',
+                            tension: 0.1,
+                            fill: true
+                        }, {
+                            label: 'Ideal Pace',
+                            data: <%- burndownChartData.idealData %>,
+                            borderColor: 'rgb(255, 99, 132)',
+                            borderDash: [5, 5],
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, title: { display: true, text: 'Story Points Remaining' } } }
+                    }
+                });
+            }
+        <% } %>
+    });
+</script>
+
+<%- include('../partials/_footer.ejs') %>

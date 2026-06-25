@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Past Sprints</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; }
+        .sprint-details { display: none; }
+        .sprint-details.active { display: block; }
+        .card { margin-top: 1rem; border: 1px solid #ccc; padding: 1.5rem; border-radius: 8px; }
+        ul { list-style-type: none; padding-left: 0; }
+        li { margin-bottom: 0.5rem; }
+        button { padding: 2px 8px; font-size: 0.8rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Past Sprints</h1>
+    <a href="/student/dashboard">&larr; Back to Dashboard</a>
+
+    <%- include('../partials/_messages.ejs') %>
+
+    <div style="margin-top: 1rem;">
+        <label for="sprint-select">Select a sprint to view details:</label>
+        <select id="sprint-select" onchange="showSprintDetails()">
+            <option value="">-- Choose a Sprint --</option>
+            <% pastSprints.forEach(sprint => { %>
+                <option value="<%= sprint._id %>"><%= sprint.name %></option>
+            <% }); %>
+        </select>
+    </div>
+
+    <% pastSprints.forEach(sprint => { %>
+        <div id="<%= sprint._id %>" class="sprint-details">
+            <div class="card">
+                <h2><%= sprint.name %> (Ended: <%= new Date(sprint.endDate).toLocaleDateString() %>)</h2>
+                
+                <div style="margin-top: 1rem;">
+                    <h3>Burndown Chart</h3>
+                    <canvas id="chart-<%= sprint._id %>"></canvas>
+                </div>
+
+                <h4 style="margin-top: 2rem;">Tasks from this sprint:</h4>
+                <ul>
+                    <% if (sprint.tasks && sprint.tasks.length > 0) { %>
+                        <% sprint.tasks.forEach(task => { %>
+                            <li>
+                                <%= task.description %> - 
+                                
+                                <% if (task.isMoved && !task.sprint._id.equals(sprint._id)) { %>
+                                    <strong style="color: #6c757d;">(Moved to <%= task.sprint.name %>)</strong>
+                                <% } else { %>
+                                    <strong>Status: <%= task.status %></strong>
+                                <% } %>
+                            </li>
+                        <% }); %>
+                    <% } else { %>
+                        <li>No tasks were recorded for this sprint.</li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+    <% }); %>
+
+    <script>
+        function showSprintDetails() {
+            const selectedId = document.getElementById('sprint-select').value;
+            document.querySelectorAll('.sprint-details').forEach(div => {
+                div.classList.remove('active');
+            });
+            if (selectedId) {
+                document.getElementById(selectedId).classList.add('active');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            <% pastSprints.forEach(sprint => { %>
+                const ctx_<%= sprint._id %> = document.getElementById('chart-<%= sprint._id %>');
+                if (ctx_<%= sprint._id %>) {
+                    new Chart(ctx_<%= sprint._id %>, {
+                        type: 'line',
+                        data: {
+                            labels: <%- sprint.burndownChartData.labels %>,
+                            datasets: [{
+                                label: 'Remaining Work',
+                                data: <%- sprint.burndownChartData.actualData %>,
+                                borderColor: 'rgb(75, 192, 192)',
+                                backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                                fill: true,
+                                tension: 0.1
+                            }]
+                        },
+                        options: { scales: { y: { beginAtZero: true } } }
+                    });
+                }
+            <% }); %>
+        });
+    </script>
+</body>
+</html>

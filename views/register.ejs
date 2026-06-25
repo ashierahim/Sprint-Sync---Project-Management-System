@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Sprint Sync</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f4f4; }
+        form { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        div { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; }
+        input, select { width: 100%; padding: 0.5rem; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { width: 100%; padding: 0.75rem; border: none; background-color: #007bff; color: white; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <%- include('partials/_messages.ejs') %>
+
+    <form action="/register" method="POST">
+        <h2>Create Account</h2>
+        <div>
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div>
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <div>
+            <label for="role">Role</label>
+            <select id="role" name="role" required onchange="toggleRoleFields()">
+                <option value="">-- Select a Role --</option>
+                <option value="student">Student</option>
+                <option value="guide">Guide</option>
+            </select>
+        </div>
+
+        <div id="student-fields" class="hidden">
+            <label for="studentIdNumber">Student ID Number</label>
+            <input type="text" id="studentIdNumber" name="studentIdNumber">
+        </div>
+
+        <div id="guide-fields" class="hidden">
+            <label for="department">Department</label>
+            <input type="text" id="department" name="department">
+        </div>
+
+        <button type="submit">Register</button>
+    </form>
+
+    <script>
+        function toggleRoleFields() {
+            const role = document.getElementById('role').value;
+            const studentFields = document.getElementById('student-fields');
+            const guideFields = document.getElementById('guide-fields');
+
+            // Hide all role-specific fields initially
+            studentFields.classList.add('hidden');
+            guideFields.classList.add('hidden');
+
+            // Show the relevant field based on selection
+            if (role === 'student') {
+                studentFields.classList.remove('hidden');
+            } else if (role === 'guide') {
+                guideFields.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

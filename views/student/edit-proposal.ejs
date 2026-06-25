@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Project Proposal</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 800px; margin: auto; }
+        .card { background: #f9f9f9; padding: 2rem; border-radius: 8px; border: 1px solid #ddd; }
+        form div { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; }
+        input, textarea, select, button { width: 100%; padding: 0.75rem; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background-color: #28a745; color: white; cursor: pointer; border: none; font-size: 1rem; }
+    </style>
+</head>
+<body>
+    <a href="/student/proposal">&larr; Back to Proposal Status</a>
+    
+    <div class="card" style="margin-top: 1rem;">
+        <h1>Edit and Resubmit Proposal</h1>
+        
+        <%- include('../partials/_messages.ejs') %>
+
+        <% if (proposal) { %>
+            <form action="/student/proposal/update" method="POST">
+                <div>
+                    <label for="title">Project Title</label>
+                    <input type="text" id="title" name="title" value="<%= proposal.title %>" required>
+                </div>
+                <div>
+                    <label for="description">Project Description</label>
+                    <textarea id="description" name="description" rows="5" required><%= proposal.description %></textarea>
+                </div>
+                <div>
+                    <label for="domain">Select Project Domain</label>
+                    <select name="domain" id="domain" required>
+                        <option value="">-- Please choose a domain --</option>
+                        <% if (typeof domains !== 'undefined' && domains.length > 0) { %>
+                            <% domains.forEach(domain => { %>
+                                <option value="<%= domain._id %>" <%= proposal.domain.equals(domain._id) ? 'selected' : '' %>>
+                                    <%= domain.name %>
+                                </option>
+                            <% }); %>
+                        <% } %>
+                    </select>
+                </div>
+                <button type="submit">Update and Resubmit Proposal</button>
+            </form>
+        <% } else { %>
+            <p>Could not find a rejected proposal to edit. Please return to the proposal page.</p>
+        <% } %>
+    </div>
+</body>
+</html>

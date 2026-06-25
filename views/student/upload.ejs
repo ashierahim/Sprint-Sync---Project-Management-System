@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Deliverable</title>
+    <style>
+        body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; }
+        .card { background: #f9f9f9; padding: 2rem; border-radius: 8px; border: 1px solid #ddd; }
+        form div { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; }
+        input, select, button { width: 100%; padding: 0.75rem; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; }
+        input[type="file"] { padding: 0.5rem; }
+        button { background-color: #007bff; color: white; cursor: pointer; border: none; font-size: 1rem; }
+    </style>
+</head>
+<body>
+    <a href="/student/dashboard">&larr; Back to Dashboard</a>
+    <div class="card" style="margin-top: 1rem;">
+        <h1>Upload Deliverable</h1>
+        <%- include('../partials/_messages.ejs') %>
+
+        <form action="/student/upload" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="teamId" value="<%= team ? team._id : '' %>">
+            
+            <div>
+                <label for="deliverableFile">Select File</label>
+                <input type="file" id="deliverableFile" name="deliverableFile" required>
+                <small>Max file size: 5MB. Allowed types: jpg, png, pdf, doc, docx, zip.</small>
+            </div>
+
+            <div>
+                <label for="taskId">Link to a Task (Optional)</label>
+                <select name="taskId" id="taskId">
+                    <option value="">-- No specific task --</option>
+                    <% if (tasks.length > 0) { %>
+                        <% tasks.forEach(task => { %>
+                            <option value="<%= task._id %>"><%= task.description %></option>
+                        <% }); %>
+                    <% } %>
+                </select>
+            </div>
+            
+            <button type="submit">Upload File</button>
+        </form>
+    </div>
+</body>
+</html>

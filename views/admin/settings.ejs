@@ -1,0 +1,42 @@
+<%- include('../partials/_header.ejs', { title: title, user: user, sprintSetting: sprintSetting }) %>
+
+<div class="main-content">
+    <div class="welcome-header">
+        <h1>Application Settings</h1>
+        <p>Configure how the application behaves for all users.</p>
+    </div>
+
+    <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+        <div class="card-header">
+            <h3 class="h5 mb-0"><i class="fas fa-cog me-2"></i>Sprint Settings</h3>
+        </div>
+        <div class="card-body">
+            <%- include('../partials/_messages.ejs') %>
+
+            <form action="/admin/settings" method="POST">
+                <input type="hidden" name="key" value="sprintCreation">
+
+                <div class="mb-3">
+                    <label for="sprintMode" class="form-label fw-bold">Sprint Creation Mode</label>
+                    <select id="sprintMode" name="value" class="form-select">
+                        <option value="global" <%= sprintSetting && sprintSetting.value === 'global' ? 'selected' : '' %>>
+                            Global (Admin creates sprints for all teams)
+                        </option>
+                        <option value="team" <%= sprintSetting && sprintSetting.value === 'team' ? 'selected' : '' %>>
+                            Team-Specific (Students create their own sprints)
+                        </option>
+                    </select>
+                    <div class="form-text">
+                        This setting determines who is responsible for creating project sprints.
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-save me-2"></i>Save Setting
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/_footer.ejs') %>

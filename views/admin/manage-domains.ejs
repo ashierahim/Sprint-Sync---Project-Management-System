@@ -1,0 +1,50 @@
+<%- include('../partials/_header.ejs', { title: title, user: user, sprintSetting: sprintSetting }) %>
+
+<div class="main-content">
+    <div class="welcome-header">
+        <h1>Manage Project Domains</h1>
+        <p>Add or view the domains available for project proposals.</p>
+    </div>
+
+    <%- include('../partials/_messages.ejs') %>
+
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <i class="fas fa-plus-circle me-2"></i>Add New Domain
+                </div>
+                <div class="card-body">
+                    <form action="/admin/domains" method="POST">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Domain Name</label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="e.g., Web Development" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Add Domain</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <i class="fas fa-layer-group me-2"></i>Existing Domains
+                </div>
+                <div class="card-body p-0">
+                    <% if (domains.length > 0) { %>
+                        <ul class="list-group list-group-flush">
+                            <% domains.forEach(domain => { %>
+                                <li class="list-group-item"><%= domain.name %></li>
+                            <% }); %>
+                        </ul>
+                    <% } else { %>
+                        <p class="text-center text-muted p-4">No domains have been added yet.</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/_footer.ejs') %>
